@@ -4,21 +4,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Zlom, a co-op cyber-security management game. Defend the company, or break in. Coming soon for Mac, Windows and Linux.">
 <meta name="theme-color" content="#05070a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2305070a' d='M0 0h16v16H0z'/%3E%3Cpath fill='%235af08c' d='M2 3h7v2L5 11h4v2H2v-2l4-6H2zM11 11h3v2h-3z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2305070a' d='M0 0h16v16H0z'/%3E%3Cpath fill='%231af2e6' transform='translate(-1)' d='M2 3h11v3L7 11h6v3H2v-3l6-5H2z'/%3E%3Cpath fill='%23ff2ec7' transform='translate(1)' d='M2 3h11v3L7 11h6v3H2v-3l6-5H2z'/%3E%3Cpath fill='%235af08c' d='M2 3h11v3L7 11h6v3H2v-3l6-5H2z'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:JB;src:url(fonts/JetBrainsMono-Regular.ttf);font-display:swap}
 @font-face{font-family:JB;font-weight:700;src:url(fonts/JetBrainsMono-Bold.ttf);font-display:swap}
-:root{color-scheme:dark;--green:#5af08c;--ink:#d3f5d8;--dim:#6f8a78}
+:root{color-scheme:dark;--green:#5af08c;--ink:#d3f5d8;--dim:#6f8a78;--left:#1af2e6;--right:#ff2ec7}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100svh;background:#05070a;color:var(--ink);font:clamp(14px,1.4vw,18px)/1.65 JB,ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;cursor:text}
 main{max-width:1040px;margin:auto;padding:max(3vh,20px) max(5vw,16px)}
 p{margin:0;min-height:1.65em;white-space:pre-wrap;overflow-wrap:anywhere}
 .p{color:var(--dim)}
 h1{margin:1em 0}
-.file{margin-bottom:1.65em}
 .log{color:var(--dim);font-size:.88em}
 pre{margin:0;color:var(--green);font:700 clamp(10px,3.3vw,22px)/1.15 JB,ui-monospace,Menlo,Consolas,monospace}
-.soon{color:var(--green);font-weight:700}
+/* The logo is a broken picture: a turquoise edge on its left, a pink one on its right, two rows out of place. It
+   stands straight for a moment and breaks once; where less motion is asked for, it is broken from the start. */
+pre span{display:block;position:relative;text-shadow:calc(-1*max(1px,.0375em)) 0 var(--left),max(1px,.0375em) 0 var(--right)}
+pre span:nth-child(3){left:.17em}
+pre span:nth-child(4){left:-.11em}
+.logo{font-size:1em;margin:0 0 1.65em}
+@media(prefers-reduced-motion:no-preference){
+pre span{animation:whole .77s step-end}
+pre span:nth-child(2){--a:-.3em}
+pre span:nth-child(3){--a:.45em;--b:-.25em;--c:.3em}
+pre span:nth-child(4){--b:-.3em;--c:-.11em}
+pre span:nth-child(5){--a:.2em}
+}
+@keyframes whole{0%{left:0;text-shadow:none}65%{left:var(--a,0);text-shadow:none}77%{left:var(--b,0)}88%{left:var(--c,0)}}
 form{display:flex;margin:0}
 form[hidden]{display:none}
 label{color:var(--dim);white-space:pre;flex:none}
@@ -27,6 +39,11 @@ input{flex:1;min-width:0;font:inherit;color:var(--ink);background:none;border:0;
 .secret label::after{content:'';display:inline-block;width:.6em;height:1.15em;background:var(--green);vertical-align:-.22em}
 @media(pointer:coarse){body{font-size:16px}}
 </style></head><body><main>
+<h1 class="logo"><pre role="img" aria-label="Zlom">######  ##       ####   ##   ##
+   ##   ##      ##  ##  ### ###
+  ##    ##      ##  ##  ## # ##
+ ##     ##      ##  ##  ##   ##
+######  ######   ####   ##   ##</pre></h1>
 <div id="out" role="log"></div>
 <noscript><p>Zlom. A co-op cyber-security game for the Blue Team, and for the Red Team.</p><p>Mac, Windows, Linux. Coming soon.</p></noscript>
 <form id="line" hidden autocomplete="off"><label for="cmd"></label><input id="cmd" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"></form>
@@ -38,14 +55,26 @@ input{flex:1;min-width:0;font:inherit;color:var(--ink);background:none;border:0;
   form.hidden=false
   const RED='203.0.113.66',HOST='agency',USER='zlom'
   const old='==wMyETbvxme6k3YuV2ZhBUbvxme'  // TODO: take this out before we go live
-  const locked='AU4YCF1RXBcJTVcREA8eBRlNUl5SCR9SMRNUWhYJM08Pbl1GBF5TDUJBH0wdAl1XDiZOBgBWbhFaDR0EUB9fGw4KAQxuESAAAABtEA1ZT0xOEhETWk9MTRESE1pMT04SERBaTE9OEhITWk9MMV8SE1pPTE0REhBZTE9NERITWU9PTRIRE1pPTE4RERBZMAFNEREQWkxPTRIRE1pMT00RERBaTExOERIQWUxMTRIRbxRMTE4REhNaTExOERITWkxPThISE1lPT00SERNaTExObVwQWU9MThISE1lPTE4SERNaTExOEhETWkxMThESE1lPU0JBQFZEUEAFAAxvFFAfU3ASUBVBAB0RUUoYCR1AQldQDx4GGUgSVx8KCgNSVxMbCwoDUksdRkMfU21cDwpSLk1WU14fTAkCQxJHEglPL11HVlo4CgxcHhMbAgtNV11BWhgHCBFgVh5MOwhQXx1GQx9TbVwPClIiDFIeEy0FAQleRUBWTCMEX0dLVFBAHQ9uXUYcTw5dU0AJUTNPQl1cFDBNU3JdXhMCCE1CXVwUQlNCQQxvFFBACVhEDVhAT09TS1ZYVk82E0hfFQFeXwINEygJDgFdSwxaJAofVBJaCUwWAkRAExwADgoLEkkWAwIWUlpSFAsKMkhdRggzHwxCQUQVHgsQEx4TWC4WCB8SZxIJTz9UVhMuCQ4AE29O'
+  const locked='AU4NFFQQCVo3TRddXV5LXlxSEWBWGwADFA4QH1pOLRRUHBMuBApNY1dXWjgKDFwQblZMTQtdU1RYVk9Pcn19PT4uOWR+ci4lICNiExEH'
+  // Each row of the logo by itself, so that it can stand out of place.
+  const rows=pre=>pre.replaceChildren(...pre.textContent.split('\n').map(text=>{const row=document.createElement('span');row.textContent=text;return row}))
+  document.querySelectorAll('pre').forEach(rows)
+  // Now and then, never on a beat, two of its rows slip for a sixth of a second: seen from the corner of an eye, or not at all.
+  const slip=()=>{
+    if(!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('pre').forEach(pre=>{
+      const first=Math.floor(Math.random()*4),far=(.12+Math.random()*.16)*(Math.random()<.5?-1:1)
+      ;[far,-far/2].forEach((x,n)=>pre.children[first+n]?.animate([{transform:'translateX('+x+'em)'},{transform:'translateX('+-x/2+'em)'}],{duration:160,easing:'steps(2,jump-none)'}))
+    })
+    setTimeout(slip,11000+Math.random()*9000)
+  }
+  setTimeout(slip,11000+Math.random()*9000)
   const unlock=key=>{
     try{return JSON.parse([...atob(locked)].map((c,n)=>String.fromCharCode(c.charCodeAt(0)^key.charCodeAt(n%key.length))).join(''))}catch{return null}
   }
   let bye=[]
   const files={
     here:{},
-    there:{'welcome.txt':null}
+    there:{'flag.txt':null}
   }
   let place='here',ask=null,following=false,timers=[],started=false,past=[],at=0
   let seen='Mon Dec 28 17:02:11 2026 from 192.168.10.21'
@@ -108,9 +137,8 @@ input{flex:1;min-width:0;font:inherit;color:var(--ink);background:none;border:0;
     ask={label:user+'@agency\'s password: ',answer:text=>{
       const open=user==USER&&unlock(text)
       if(open){
-        const box=document.createElement('template');box.innerHTML=open.welcome
-        files.there['welcome.txt']=box.content.firstElementChild;bye=open.bye
-        ask=null;place='there';print('Last login: '+seen,'p');cat(['welcome.txt'])
+        const flag=document.createElement('p');flag.textContent=open.flag;files.there['flag.txt']=flag;bye=open.bye
+        ask=null;place='there';print('Last login: '+seen,'p')
         seen=stamp(new Date())+' from 192.168.10.21'
         log('sshd[2198]: Accepted password for zlom from 192.168.10.21 port 40022 ssh2')
         attack(25000)
