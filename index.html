@@ -51,11 +51,12 @@ input{flex:1;min-width:0;font:inherit;color:var(--ink);background:none;border:0;
 <script>
 // A small shell to get into. All pretend: nothing typed here is sent or kept anywhere, there is no server behind it.
 (()=>{
+  if(!isSecureContext&&location.protocol=='http:')return location.protocol='https:'
   const $=id=>document.getElementById(id),out=$('out'),form=$('line'),input=$('cmd'),label=form.firstChild
   form.hidden=false
-  const RED='203.0.113.66',HOST='agency',USER='zlom'
+  const HOST='agency',USER='zlom'
   const old='==wMyETbvxme6k3YuV2ZhBUbvxme'  // TODO: take this out before we go live
-  const locked='AU4NFFQQCVo3TRddXV5LXlxSEWBWGwADFA4QH1pOLRRUHBMuBApNY1dXWjgKDFwQblZMTQtdU1RYVk9Pcn19PT4uOWR+ci4lICNiExEH'
+  const locked='AU4JAVBVEUBOLCJ/dWE7ODohcGZ6NSI8TG1cVRYNCBZURFYIFTAeSEFHHwEwBVBBbBszDR9UU1gTAggyQV1aFBgwW1BUAhxZEk8dEFEDCU1XahBxFhkKTWVXUhdMBwhDVx1aOwpNV11GFAhPFF5HQVoPAANfV1AOBQADHxAfWD8HGEVGWhQLTxReRxMeAxgDHxBuVk4CAkNXEUAXTR9EXBFATggdVhAfWAIOAFQQCVhCDQhdXURUCx8KEx4RGxhNVxNUXBQYHEJ7V0c4Hg4EX0F+FQIAQHdTXxYODg5aHEQVCglfEx4RCA0YTwsQvyYeMxgBAgNOMBsxRAIDSl8zGAECA0i+pjFEAgNLCtqS8Uhf3pRNQRNHQB9OVU9EQVIdCVVNVkJUWjdCCWwSVRMACk8dEFIJB01XE3ddDgkdTUFTQAkcBx9QQVZATE1BE11dWFZNCkFVCVotKj4DBwVUKywgEVddGR4WHUVXV1oIDhlQEB9YAwRPCxBUCgtVTVRcUAgVHxlUVhMNBRsFEQMTCg0cHkFaQRsfCk8dEF0VTlVPVkJUQEwLCFJASgoYBgJfElUbBQMIVQgTOA0LTUJXQAkFAAMRWVYDTkNPU1NXWFZNCkFVCVoPDgMWRhMVHAoDERUWXVZPJF9CRg5DABhFQkYOTAofQ11BWEBNA15cVlhWTQpBVQlaDw4DFkYTFRwKAxEVFl1WTyNeEkAPDwdNV1tfH0wAHxFWWggJDBleQEpYERI='
   // Each row of the logo by itself, so that it can stand out of place.
   const rows=pre=>pre.replaceChildren(...pre.textContent.split('\n').map(text=>{const row=document.createElement('span');row.textContent=text;return row}))
   document.querySelectorAll('pre').forEach(rows)
@@ -94,18 +95,21 @@ input{flex:1;min-width:0;font:inherit;color:var(--ink);background:none;border:0;
   }
   const typed=text=>{const p=print('');const s=document.createElement('span');s.className='p';s.textContent=label.textContent;p.append(s,text)}
 
-  // ---- somebody else at the agency's door: guesses, gets in, throws you out
+  // ---- the Blue Team notices you, looks, and throws you out
   const journal=[]
   const log=text=>{const d=new Date(),row=month(d)+' '+clock(d)+' agency '+text;journal.push(row);if(following)print(row,'log')}
   const later=(ms,what)=>timers.push(setTimeout(()=>{what();ready()},ms))
   const quiet=()=>{timers.forEach(clearTimeout);timers=[]}
   const attack=ms=>{
     quiet();started=false
-    const from=' from '+RED+' port '
-    ;['root','admin','zlom','zlom'].forEach((who,n)=>later(ms+n*1300,()=>started=true&&log('sshd[2211]: Failed password for '+who+from+'51122 ssh2')))
-    later(ms+6200,()=>{log('sshd[2214]: Accepted password for zlom'+from+'51130 ssh2');seen=stamp(new Date())+' from '+RED})
+    const blue='sudo[2214]: blue : TTY=pts/1 ; USER=root ; COMMAND=/usr/bin/'
+    later(ms,()=>started=true&&log('audit[611]: zlom logged in from 192.168.10.21: address not known'))
+    later(ms+2600,()=>log(blue+'who'))
+    later(ms+5200,()=>log(blue+'last zlom'))
+    later(ms+8600,()=>log(blue+'wall'))
+    later(ms+13400,()=>log(blue+'pkill -KILL -u zlom'))
     later(ms+9500,()=>{
-      print('');print('Broadcast message from zlom@agency (pts/1) ('+stamp(new Date())+'):');print('')
+      print('');print('Broadcast message from blue@agency (pts/1) ('+stamp(new Date())+'):');print('')
       bye.forEach(l=>print(l));print('')
     })
     later(ms+13500,()=>{
@@ -137,7 +141,7 @@ input{flex:1;min-width:0;font:inherit;color:var(--ink);background:none;border:0;
     ask={label:user+'@agency\'s password: ',answer:text=>{
       const open=user==USER&&unlock(text)
       if(open){
-        const flag=document.createElement('p');flag.textContent=open.flag;files.there['flag.txt']=flag;bye=open.bye
+        const flag=document.createElement('p');flag.textContent=open.flag;files.there['flag.txt']=flag;bye=open.bye;add(open.more)
         ask=null;place='there';print('Last login: '+seen,'p')
         seen=stamp(new Date())+' from 192.168.10.21'
         log('sshd[2198]: Accepted password for zlom from 192.168.10.21 port 40022 ssh2')
@@ -146,8 +150,41 @@ input{flex:1;min-width:0;font:inherit;color:var(--ink);background:none;border:0;
       else{ask=null;print(user+'@agency: Permission denied (publickey,password).')}
     }}
   }
+  // One more thing to run, known only once inside.
+  const add=m=>{
+    const raw=document.createElement('p');raw.textContent=m.raw;files.there[m.name]=raw
+    commands.there[m.run]=a=>{
+      const name=a.filter(x=>x[0]!='-').pop()
+      if(!name)return print(m.use)
+      if(name!=m.name)return print(m.none.replace('%',name))
+      print(m.on)
+      ask={label:m.ask,answer:async text=>{
+        ask=null;quiet();following=true  // nobody is thrown out while it works
+        let b,film
+        try{const r=await fetch(m.at);if(!r.ok)throw 0;b=new Uint8Array(await r.arrayBuffer())}catch{}
+        if(b&&crypto.subtle)try{
+          const from=await crypto.subtle.importKey('raw',new TextEncoder().encode(text.trim()),'PBKDF2',false,['deriveKey'])
+          const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(48,64),iterations:600000},from,{name:'AES-GCM',length:256},false,['decrypt'])
+          film=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(64,76)},key,b.subarray(76))
+        }catch{}
+        following=false
+        if(film){print(m.ok);show(film)}
+        else{print(b&&crypto.subtle?m.no:m.bad.replace('%',name));attack(25000)}
+        ready()
+      }}
+    }
+  }
+  const show=film=>{
+    const v=document.createElement('video'),url=URL.createObjectURL(new Blob([film],{type:'video/mp4'}))
+    v.src=url;v.controls=v.playsInline=true;v.tabIndex=0
+    v.style.cssText='position:fixed;inset:0;width:100%;height:100%;background:#000;object-fit:contain;outline:none;z-index:9'
+    const end=()=>{if(!v.isConnected)return;v.pause();v.remove();URL.revokeObjectURL(url);attack(25000);ready();input.focus()}
+    v.onended=end;v.onclick=e=>e.stopPropagation();v.onkeydown=e=>{if(e.key=='Escape')end()}
+    document.body.append(v);v.focus()
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
+  }
   const both={
-    ls:()=>{const names=Object.keys(files[place]);if(names.length)print(names.join('  '))},cat,
+    ls:a=>{const names=Object.keys(files[place]).filter(x=>x[0]!='.'||a.some(y=>/^-\w*a/i.test(y))).sort();if(names.length)print(names.join('  '))},cat,
     whoami:()=>print(place=='here'?'visitor':'zlom'),
     pwd:()=>print(place=='here'?'/home/visitor':'/home/zlom'),
     echo:a=>print(a.join(' ')),
@@ -155,7 +192,7 @@ input{flex:1;min-width:0;font:inherit;color:var(--ink);background:none;border:0;
   }
   const commands={
     here:{...both,ssh,help:()=>print('ls  cat  ssh  whoami  pwd  echo  clear'),exit:()=>print('There is no way out. Try a way in.')},
-    there:{...both,help:()=>print('ls  cat  journalctl  passwd  whoami  pwd  echo  clear  exit'),
+    there:{...both,help:()=>print(Object.keys(commands.there).filter(x=>!['help','sudo','logout'].includes(x)).join('  ')),
       journalctl:a=>{
         if(!journal.length)print('-- No entries --')
         journal.slice(-10).forEach(l=>print(l,'log'))
